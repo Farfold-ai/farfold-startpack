@@ -3,6 +3,7 @@ import numpy as np
 
 
 def test_three_strategies_with_default_params(engine):
+    """실패하면: RULES의 params가 sma {"n": 50}, cross {"fast": 20, "slow": 100}, momentum {"n": 120}과 글자 그대로 같은지 봅니다."""
     assert engine.RULES["sma"]["params"] == {"n": 50}
     assert engine.RULES["cross"]["params"] == {"fast": 20, "slow": 100}
     assert engine.RULES["momentum"]["params"] == {"n": 120}
@@ -25,6 +26,7 @@ def test_no_lookahead(engine, prices):
 
 
 def test_signal_today_is_held_from_tomorrow(engine, prices):
+    """실패하면: run의 held 줄이 held = decided.shift(1).fillna(first_held)인지 봅니다. KIT 03 STEP 4는 일부러 이 실패를 만듭니다."""
     sig = engine.decide(prices, "sma", {"n": 50}).tolist()
     r = engine.run(prices, "sma", {"n": 50}, cost=0.0)
     assert r["held"][0] == 0 and r["held"][1:] == sig[:-1]
