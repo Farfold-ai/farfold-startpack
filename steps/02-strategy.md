@@ -44,3 +44,34 @@ steps/02-strategy.md를 읽고 mylab/engine.py를 만들어 줘.
 
 - 자동 테스트가 실패하면 실패한 테스트 함수의 설명(docstring)에 볼 곳이 적혀 있습니다.
 - SPY 금액이 레슨의 표와 끝자리부터 다르면: 주가를 받은 날이 다르면 수정 종가가 다시 계산되고 마지막 날도 늘어납니다. `window`의 시작일이 2015-01-01인지, 기간 끝이 언제인지 결과와 함께 적어 둡니다.
+
+## KIT 03 실험 안내 (Claude Code가 따라 하는 세부 지침)
+
+학습자는 웹 레슨의 자연어 지시문만 붙여 넣습니다. 아래는 그 지시문이 가리키는 실험의 정확한 절차입니다.
+공통: `mylab/`은 고치지 않습니다. 실험은 `practice/` 아래 사본에서만 하고, 테스트 파일은 고치지 않습니다.
+사본을 검사할 때는 환경 변수 `QL_PKG`에 사본 이름을 줍니다(macOS·Linux `QL_PKG=practice.lab_noshift`,
+Windows PowerShell `$env:QL_PKG="practice.lab_noshift"`, 끝나면 `Remove-Item Env:QL_PKG`).
+
+### 준비 확인
+`tests/test_01_data.py`를 돌려 4 passed인지 보고, 실패하면 1단계(KIT 02)에서 무엇을 다시 할지 알려 줍니다.
+
+### 실험 A · 신호 적용 시점 비교 (미래 정보 편향)
+1. `mylab` 폴더를 `practice/lab_noshift/`로 복사합니다.
+2. `practice/lab_noshift/engine.py`의 `run`에서 `held = decided.shift(1).fillna(first_held)` 한 줄만 `held = decided.astype(float)`로 바꿉니다.
+3. `QL_PKG=practice.lab_noshift`로 `tests/test_02_strategy.py`를 돌려 실패한 테스트 이름과 메시지를 보여 줍니다(`test_signal_today_is_held_from_tomorrow` 하나가 실패해야 합니다).
+4. SPY 2015년부터 sma 50일 · cost=0.001로 `mylab`과 `practice/lab_noshift`의 `run`을 각각 돌려 수수료 차감 전 · 후 최종 평가금액과 매수 · 매도 횟수를 나란히 보여 줍니다.
+
+### 실험 B · 자동 테스트가 놓치는 실수
+1. `mylab` 폴더를 `practice/lab_retshift/`로 복사합니다.
+2. `practice/lab_retshift/engine.py`의 `run`에서 `ret = close.pct_change().fillna(0)` 한 줄만 `ret = close.pct_change().shift(-1).fillna(0)`으로 바꿉니다.
+3. `QL_PKG=practice.lab_retshift`로 `tests/test_02_strategy.py`를 돌려 결과를 보여 줍니다(다섯 테스트가 모두 통과합니다).
+4. SPY 2015년부터 sma 50일 · cost=0.001로 수수료 차감 후 최종 평가금액을 `mylab`과 나란히 보여 주고, 테스트가 왜 이 실수를 못 잡는지 설명합니다.
+
+### 실험 C · 세 전략 비교
+`mylab/engine.py`는 고치지 않고, SPY 2015년부터 `RULES`의 세 전략을 기본값으로 `decide`와 `run(cost=0.001)`에 돌려 전략마다 신호가 1인 날 수와 비율, 매수 · 매도 횟수를 표 하나로 보여 줍니다. 결과를 보고 기간을 바꾸지 않습니다.
+
+### 실험 D · 새 조건 실험
+학습자가 종목 · 규칙 · 기간 · 투자금 · 거래 비용을 정해 주면, 기존 `RULES`와 코드를 바꾸지 않고 그 조건으로 `run`을 따로 실행합니다.
+최종 평가금액 · 연복리 수익률(CAGR) · 최대 낙폭(MDD) · 매매 횟수를 단순 보유와 나란히 표로, 평가금액 곡선을 그래프로 보여 주고,
+종가 기준 계산이라 실제 다음 거래일 시가 체결과 다를 수 있다는 점을 함께 적습니다. 새 종목은 1단계 `data.load`로 받습니다.
+
