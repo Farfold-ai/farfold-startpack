@@ -75,3 +75,77 @@ Windows PowerShell `$env:QL_PKG="practice.lab_noshift"`, 끝나면 `Remove-Item 
 최종 평가금액 · 연복리 수익률(CAGR) · 최대 낙폭(MDD) · 매매 횟수를 단순 보유와 나란히 표로, 평가금액 곡선을 그래프로 보여 주고,
 종가 기준 계산이라 실제 다음 거래일 시가 체결과 다를 수 있다는 점을 함께 적습니다. 새 종목은 1단계 `data.load`로 받습니다.
 
+## KIT 04 실습 안내 (Claude Code가 따라 하는 세부 지침)
+
+학습자는 웹 레슨의 자연어 지시문만 붙여 넣습니다. 아래는 그 지시문이 가리키는 정확한 절차입니다.
+공통: `mylab/engine.py`와 `mylab/data.py`는 고치지 않습니다(KIT 03에서 만든 파일을 그대로 씁니다). 숫자와 가정만 적고, 어느 쪽이 낫다는 평가나 매수 · 매도 권유 문구는 쓰지 않습니다.
+명령은 가상환경 python으로 실행합니다. macOS · Linux는 `.venv/bin/python`, Windows는 `.venv\Scripts\python`입니다. 한글이 깨지면 `-X utf8`을 붙입니다.
+`data.load`는 받은 지 12시간이 지나면 주가를 새로 받습니다(인터넷 필요). 기간 끝을 2026-12-02로 고정해 숫자는 거의 같습니다.
+
+### KIT 04 준비 확인 (STEP 1)
+- macOS · Linux: `.venv/bin/python -m pytest tests/test_01_data.py tests/test_02_strategy.py -q`
+- Windows: `.venv\Scripts\python -m pytest tests\test_01_data.py tests\test_02_strategy.py -q`
+
+마지막 줄이 `9 passed`(1단계 4개 + 2단계 5개)이면 준비 완료입니다. `mylab` 파일이 없다는 메시지가 나오면 그 단계(1단계 = KIT 02, 2단계 = KIT 03)부터 다시 하라고 알려 줍니다.
+
+### 실험 E · 결과표 출력 (STEP 2)
+```
+.venv/bin/python -X utf8 -c "
+from mylab import data, engine
+df, src = data.load('SPY')
+c = data.window(data.clean(df), '2015-01-01', '2026-12-02')['close']
+r = engine.run(c, 'sma', engine.RULES['sma']['params'], cost=0.001)
+print(c.index[0].date(), c.index[-1].date(), len(c), '거래일')
+print('차감 전', r['table']['before'])
+print('차감 후', r['table']['after'])
+print('단순 보유', r['buyHold'])
+print('매수', r['buys'], '매도', r['sells'], '합계', r['switches'], '누적 수수료', r['costPaid'])
+"
+```
+출력을 보여 준 뒤, 실험 조건(SPY · 2015-01-02 ~ 2026-12-02 · 10,000,000원 · sma 50일 · 매수 · 매도 각각 0.1%)을 먼저 적고 `table['before']` · `table['after']` · `buyHold`를 한 표로, `buys · sells · switches · costPaid`를 함께 정리합니다. 키 이름은 우리말로 옮깁니다(`end` 최종 평가금액 · `return` 총수익률 · `cagr` 연복리 수익률 · `vol` 연 변동성 · `mdd` 최대 낙폭 · `days` 거래일 수).
+숫자가 다를 때: 첫 날짜 · 거래일 수가 다르면 `data.window`에 '2015-01-01'과 '2026-12-02'를 넣었는지 봅니다. 최종 평가금액이 2억 원대면 `engine.run`의 `held = decided.shift(1)...` 줄이 빠졌는지 봅니다(`test_signal_today_is_held_from_tomorrow`가 같은 실수를 잡습니다). 매매 횟수가 214가 아니면 params가 `{'n': 50}`인지, 기간을 맞게 넣었는지 봅니다.
+
+### 실험 F · 총수익률과 CAGR 검산 (STEP 3)
+```
+.venv/bin/python -c "s, e, y = 10_000_000, 16_547_634, 2996 / 252; print(round(e / s - 1, 4), round((e / s) ** (1 / y) - 1, 4), round((e / s - 1) / y, 4), round(y, 2))"
+```
+기대 출력 `0.6548 0.0433 0.0551 11.89`(총수익률, CAGR, 연수로 나눈 값, 연수). CAGR = (최종 ÷ 초기)^(1 ÷ ((거래일 수 − 1) ÷ 252)) − 1을 식으로 함께 보여 줍니다.
+
+### 실험 G · 연 변동성과 MDD 검산 (STEP 4)
+```
+.venv/bin/python -X utf8 -c "
+from mylab import data, engine
+df, src = data.load('SPY')
+c = data.window(data.clean(df), '2015-01-01', '2026-12-02')['close']
+import pandas as pd
+r = engine.run(c, 'sma', {'n': 50}, cost=0.001)
+net = pd.Series(r['net'], index=r['dates'])
+dd = pd.Series(r['drawdown'], index=r['dates'])
+low = dd.idxmin(); high = net[:low].idxmax()
+print('고점', high, net[high], '저점', low, net[low], 'MDD', dd[low])
+print('일간 표준편차', round(net.pct_change().std(), 6), '보유한 날', sum(r['held']), '/', len(c))
+"
+.venv/bin/python -c "import statistics as st; print(round(st.stdev([1, -1, 2, -2, 0]), 2), round(0.006587 * 252 ** 0.5, 4), round(11_286_964 / 14_540_042 - 1, 4), round(14_540_042 / 11_286_964 - 1, 4))"
+```
+기대 출력: 첫 명령 `고점 2021-09-02 14540042.0 저점 2023-03-10 11286964.0 MDD -0.22373` / `일간 표준편차 0.006587 보유한 날 2129 / 2997`, 둘째 명령 `1.58 0.1046 -0.2237 0.2882`(닷새 예의 표본 표준편차 %, 0.6587% × √252, MDD, 저점에서 고점을 되찾는 데 필요한 상승률).
+
+### 실험 H · 누적 거래 비용 검산 (STEP 5)
+```
+.venv/bin/python -c "g, n = 20_496_478, 16_547_634; print(g - n, round(n / g, 4), round(g * 0.999 ** 214), round(g * (1 - 0.214)))"
+```
+기대 출력 `3948844 0.8073 16546027 16110232`(누적 수수료, 차감 후 ÷ 차감 전, 0.999^214를 곱한 값, 21.4%를 한 번에 뺀 어림). 16,546,027원과 결과표의 1,607원 차이는 `run`이 매수 · 매도한 날 `1 + held × ret − switch × cost` 덧셈식을 쓰기 때문이라고 설명합니다. 횟수에 107(매수만)을 넣으면 수수료가 약 200만 원으로 나오니 214(매수 + 매도)를 씁니다.
+
+### 실험 I · 세 전략과 단순 보유 비교 (STEP 6)
+```
+.venv/bin/python -X utf8 -c "
+from mylab import data, engine
+df, src = data.load('SPY')
+c = data.window(data.clean(df), '2015-01-01', '2026-12-02')['close']
+for rule, spec in engine.RULES.items():
+    s = engine.summary(engine.run(c, rule, spec['params'], cost=0.001))
+    a = s['table']['after']
+    print(rule, spec['params'], a['end'], a['cagr'], a['mdd'], s['switches'])
+print('단순 보유', s['buyHold']['end'], s['buyHold']['cagr'], s['buyHold']['mdd'])
+"
+```
+출력한 전략 세 개와 단순 보유를 최종 평가금액 · CAGR · MDD · 매매 횟수 표로 정리합니다(전략 이름은 sma = 이동평균 돌파, cross = 골든크로스, momentum = 모멘텀). 숫자만 적고 어느 쪽이 낫다는 평가 문구는 쓰지 않습니다. 돌려 본 전략과 설정, 기간, 수수료를 `notes/trials.md`에 한 줄씩 적습니다. 결과를 보고 기간이나 설정을 바꾸지 않습니다.
