@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuantLab · 내 백테스트 연구실</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" integrity="sha384-GIdEBaqGN9mNkDkMkzMHW8EKUqtpPIe/sLj1X7DIrnc9uPtLROJgmuDlh+3rBw0j" crossorigin="anonymous">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect x=%223%22 y=%2214%22 width=%225%22 height=%227%22 fill=%22%2362C8C0%22/%3E%3Crect x=%2210%22 y=%228%22 width=%225%22 height=%2213%22 fill=%22%2362C8C0%22/%3E%3Crect x=%2217%22 y=%223%22 width=%225%22 height=%2218%22 fill=%22%2362C8C0%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/app.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" integrity="sha384-bs/nf9FbdNouRbMiFcrcZfLXYPKiPaGVGplVbv7dLGECccEXDW+S3zjqSKR5ZEaD" crossorigin="anonymous" defer></script>
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>
+    <div><b>QuantLab</b><span>FARFOLD Starter Pack 킷으로 만든 백테스트 프로그램</span></div>
+  </div>
+  <button class="ghost" id="theme" type="button" aria-label="밝은 화면과 어두운 화면 바꾸기">화면 밝기</button>
+</header>
+
+<form class="run" id="run" autocomplete="off">
+  <div class="field grow">
+    <label for="ticker">종목 코드 <small>Yahoo Finance 표기</small></label>
+    <input id="ticker" name="ticker" value="AAPL" spellcheck="false" required>
+    <div class="chips" id="chips" aria-label="자주 쓰는 종목">
+      <button type="button" data-t="AAPL">AAPL</button><button type="button" data-t="MSFT">MSFT</button>
+      <button type="button" data-t="SPY">SPY</button><button type="button" data-t="QQQ">QQQ</button>
+      <button type="button" data-t="005930.KS">삼성전자</button><button type="button" data-t="000660.KS">SK하이닉스</button>
+      <button type="button" data-t="^KS11">코스피</button>
+    </div>
+  </div>
+  <div class="field"><label for="start">시작일</label><input id="start" type="date" value="2015-01-01"></div>
+  <div class="field"><label for="end">종료일 <small>비우면 최근</small></label><input id="end" type="date"></div>
+  <div class="field"><label for="rule">전략</label><select id="rule"></select></div>
+  <div class="field" id="paramBox"></div>
+  <div class="field"><label for="cost">수수료 <small>살 때·팔 때 각각</small></label>
+    <select id="cost"><option value="0">0%</option><option value="0.0005">0.05%</option><option value="0.001" selected>0.1%</option><option value="0.002">0.2%</option><option value="0.005">0.5%</option></select></div>
+  <div class="field act"><button class="primary" id="go" type="submit">백테스트 실행</button>
+    <label class="refresh"><input type="checkbox" id="refresh"> 최신 가격 다시 받기</label></div>
+</form>
+
+<div class="layout">
+  <nav class="rail" aria-label="연구 단계">
+    <ol id="rail">
+      <li><a href="#s-data"><em>KIT 02</em>주가 · 보유 구간</a></li>
+      <li><a href="#s-result"><em>KIT 03–04</em>결과표</a></li>
+      <li><a href="#s-cost"><em>KIT 05</em>수수료</a></li>
+      <li><a href="#s-compare"><em>KIT 06</em>전략 비교</a></li>
+      <li><a href="#s-oos"><em>KIT 07</em>아웃오브샘플 검증</a></li>
+      <li><a href="#s-limit"><em>KIT 08</em>손실 한도</a></li>
+      <li><a href="#s-checks"><em>KIT 10</em>백테스트 검증</a></li>
+      <li><a href="#s-ledger"><em>KIT 12</em>모의투자 일지</a></li>
+    </ol>
+  </nav>
+
+  <main id="main">
+    <section class="intro" id="intro">
+      <p class="kicker">매매 아이디어 하나로 시작하는 백테스트</p>
+      <h1>종목 코드를 넣으면,<br>킷에서 배운 백테스트 과정이 한 번에 실행됩니다.</h1>
+      <p class="lead">주가 데이터 확인부터 수익률·수수료·전략 비교·아웃오브샘플 검증·손실 한도까지 한 화면에서 이어집니다.
+        모든 계산과 저장은 로컬에서만 하고, 실제 주문은 나가지 않습니다.</p>
+      <div class="status" id="status" role="status" aria-live="polite">종목을 고르고 <b>백테스트 실행</b>을 누르세요.</div>
+    </section>
+
+    <section class="card" id="s-data" aria-labelledby="h-data">
+      <header><p class="kicker">KIT 02 · 데이터 불러오기</p><h2 id="h-data">주가와 보유 구간</h2>
+        <p class="sub">수정 종가 차트 위에 전략이 주식을 보유한 구간을 표시합니다.</p></header>
+      <div class="body" id="dataBody"><p class="empty">백테스트를 실행하면 주가 차트가 나옵니다.</p></div>
+    </section>
+
+    <section class="card" id="s-result" aria-labelledby="h-result">
+      <header><p class="kicker">KIT 03–04 · 전략을 코드로 · 결과 읽기</p><h2 id="h-result">백테스트 결과</h2>
+        <p class="sub">매수 후 보유하거나 현금으로 관망하는 롱 온리 전략입니다(공매도 없음). 당일 종가로 신호를 내고 다음 거래일부터 포지션에 반영하며, 수수료 차감 전·후를 함께 봅니다.</p></header>
+      <div class="body" id="resultBody"><p class="empty">백테스트 결과가 여기에 나옵니다.</p></div>
+    </section>
+
+    <section class="card" id="s-cost" aria-labelledby="h-cost">
+      <header><p class="kicker">KIT 05 · 비용과 체결</p><h2 id="h-cost">수수료에 따라 최종 평가금액이 얼마나 줄어드나</h2>
+        <p class="sub">같은 전략을 수수료 다섯 가지로 다시 계산합니다. 수수료는 매수·매도할 때마다 붙습니다.</p></header>
+      <div class="body" id="costBody"><p class="empty">—</p></div>
+    </section>
+
+    <section class="card" id="s-compare" aria-labelledby="h-compare">
+      <header><p class="kicker">KIT 06 · 전략 비교</p><h2 id="h-compare">이평선 기간만 바꿔 같은 조건에서 비교</h2>
+        <p class="sub">종목·기간·수수료는 그대로 두고 기간 값만 바꿉니다. 수익률이 가장 높은 하나는 우연일 수 있습니다.</p></header>
+      <div class="body" id="compareBody"><p class="empty">—</p></div>
+    </section>
+
+    <section class="card" id="s-oos" aria-labelledby="h-oos">
+      <header><p class="kicker">KIT 07 · 아웃오브샘플 검증</p><h2 id="h-oos">학습 구간에서 고른 전략을 검증 구간에서 다시</h2>
+        <p class="sub">앞 2/3 기간(학습 구간)에서 수익이 가장 큰 전략을 고르고, 뒤 1/3 기간(검증 구간)에서 처음 실행해 봅니다.</p></header>
+      <div class="body" id="oosBody"><p class="empty">—</p></div>
+    </section>
+
+    <section class="card" id="s-limit" aria-labelledby="h-limit">
+      <header><p class="kicker">KIT 08 · 손실 한도</p><h2 id="h-limit">고점 대비 손실이 한도에 닿으면 매도 후 관망</h2>
+        <p class="sub">평가금액이 고점 대비 한도만큼 빠지면 전량 매도하고, 전략에서 새 매수 신호가 나오면 다시 매수합니다.</p>
+        <label class="inline">손실 한도 <select id="limit"><option value="-0.05">-5%</option><option value="-0.1" selected>-10%</option><option value="-0.2">-20%</option><option value="-0.3">-30%</option></select></label></header>
+      <div class="body" id="limitBody"><p class="empty">—</p></div>
+    </section>
+
+    <section class="card" id="s-checks" aria-labelledby="h-checks">
+      <header><p class="kicker">KIT 10 · 백테스트 검증</p><h2 id="h-checks">결과를 믿기 전에 통과해야 하는 검사</h2>
+        <p class="sub">미래 데이터 참조(룩어헤드), 초기 구간, 포지션 범위, 재실행 일치, 일별 재계산, 수수료 반영 시점을 매번 확인합니다.</p></header>
+      <div class="body" id="checksBody"><p class="empty">—</p></div>
+    </section>
+
+    <section class="card" id="s-ledger" aria-labelledby="h-ledger">
+      <header><p class="kicker">KIT 12 · 모의투자</p><h2 id="h-ledger">모의투자 일지</h2>
+        <p class="sub">최근 종가 기준 전략 신호(보유·현금)를 기록해 두고, 이후 주가 변화를 따라가 봅니다. 실제 돈은 쓰지 않습니다.</p>
+        <button class="secondary" id="ledgerAdd" type="button" disabled>지금 신호 기록하기</button></header>
+      <div class="body" id="ledgerBody"><p class="empty">기록한 신호가 없습니다.</p></div>
+    </section>
+
+
+    <footer class="foot">교육용 백테스트 도구 · 실제 성과 아님 · 투자 권유 아님. 주가는 Yahoo Finance에서 받아 로컬에만 저장하고 개인 학습에만 씁니다.</footer>
+  </main>
+</div>
+</body>
+</html>
