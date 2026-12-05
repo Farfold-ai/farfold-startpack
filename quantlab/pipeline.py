@@ -1,7 +1,7 @@
 """연구 파이프라인 — 투자 아이디어 하나(설정 파일)를 넣으면 연구 한 바퀴를 실행하고 보고서를 남깁니다 (KIT 11).
 
     python -m quantlab.pipeline --config experiments/R001.json
-    python -m quantlab.pipeline --config experiments/R001.json --data-csv D:/backup/SPY.csv   # 받아 둔 파일로 고정
+    python -m quantlab.pipeline --config experiments/R001.json --data-csv data/prices/SPY.csv   # 받아 둔 파일로 고정
 
 한 프로그램 안의 평범한 함수 여섯 개가 차례로 돕니다(여러 AI가 따로 일하는 구조가 아닙니다).
   1 연구 설계(read_config)   설정 파일을 읽고 빈칸·오타를 막습니다. 판정 기준도 여기서 미리 고정됩니다.

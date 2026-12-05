@@ -1,7 +1,7 @@
 """성과 분석 — engine.run 결과 하나를 받아 결과표 숫자를 한곳에서 다시 계산합니다 (KIT 04).
 
     python -m quantlab.analytics --rule sma --n 50
-    python -m quantlab.analytics --data-csv D:/backup/SPY.csv          # 규칙을 빼면 세 전략 모두
+    python -m quantlab.analytics --data-csv data/prices/SPY.csv          # 규칙을 빼면 세 전략 모두
 
 계산 기준(엔진의 metrics와 같습니다)
   CAGR      (최종 ÷ 초기)^(252 ÷ (거래일 수 − 1)) − 1

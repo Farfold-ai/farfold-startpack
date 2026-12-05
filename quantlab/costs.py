@@ -1,7 +1,7 @@
 """거래 비용 분석 — 같은 신호에 비용 가정만 바꿔 결과가 얼마나 달라지는지 봅니다 (KIT 05).
 
     python -m quantlab.costs --rule sma --n 50
-    python -m quantlab.costs --rule sma --n 50 --data-csv D:/backup/SPY.csv
+    python -m quantlab.costs --rule sma --n 50 --data-csv data/prices/SPY.csv
 
 비용 모델: 매수 한 번, 매도 한 번마다 그 직전 평가금액의 cost 비율이 빠집니다.
 cost 하나에 수수료와 슬리피지를 묶어 넣습니다. 세금은 따로 넣지 않습니다.
