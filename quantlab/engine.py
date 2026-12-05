@@ -51,7 +51,7 @@ def run(close: pd.Series, rule: str, params: dict, cost: float = 0.001, start: f
 
     # ★ 이 프로그램에서 가장 중요한 한 줄 ★
     # 신호는 당일 종가를 보고 정하므로, 실제로 보유할 수 있는 건 다음 거래일부터입니다.
-    # shift(1)로 신호를 하루 미루지 않으면 '종가를 보고 그 종가에 산' 셈이 되어 미래를 보게 됩니다(룩어헤드).
+    # shift(1)이 없으면 당일 종가로 만든 신호를 이미 지나간 당일 수익률에 적용하게 됩니다(미래 정보 편향, Look-ahead Bias).
     held = decided.shift(1).fillna(first_held)
 
     ret = close.pct_change().fillna(0)                  # 일간 수익률: 오늘 종가 / 어제 종가 - 1
