@@ -41,6 +41,7 @@ Claude Code와 함께 **아홉 단계로 직접 만듭니다.**
 | 7 | `steps/07-checks.md` | 결과를 믿기 전 검사 6개 | KIT 09–10 |
 | 8 | `steps/08-journal.md` | 모의투자 일지 `mylab/ledger.py` | KIT 12 |
 | 9 | `steps/09-app.md` | 화면 연결 `mylab/api.py` + `web/` | — |
+| — | `steps/07-checks.md` 맨 아래 | 설정 파일 하나로 도는 연구 파이프라인 `quantlab/pipeline.py` | KIT 11 |
 
 단계마다 테스트가 있습니다. 통과하면 다음 단계로 넘어갑니다.
 
@@ -60,6 +61,8 @@ mylab/      내가 만드는 코드 (0단계에서 생깁니다)
 quantlab/   완성 정답 코드 (한국어 주석으로 줄마다 설명) — 막혔을 때 열어 보세요
 web/        완성 화면 (9단계에서 연결)
 tests/      단계별 테스트 (기본으로 mylab/을 검사)
+experiments/ 연구 설정 파일 (내가 씀, 예: R001.json)
+reports/    연구 파이프라인이 만드는 보고서 (다시 만들 수 있어 .gitignore)
 CLAUDE.md   Claude Code가 읽는 진행 규칙
 ```
 

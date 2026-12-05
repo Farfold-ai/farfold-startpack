@@ -30,7 +30,7 @@ tests/test_09_app.py를 돌린 다음, python -m mylab으로 서버를 켜고 �
 ## 확인
 
 - `tests/test_09_app.py` → `2 passed`
-- 전체 테스트 `pytest -q` → `20 passed`
+- 전체 테스트 `pytest -q` → `20 passed, 14 skipped` (skipped는 정답 코드 전용 KIT 07 검증 기능 테스트)
 - 브라우저 http://127.0.0.1:8765 에서 `SPY`로 백테스트를 실행하면 모든 섹션이 채워집니다.
 
 ## 다 만들었다면

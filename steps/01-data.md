@@ -44,7 +44,7 @@ steps/01-data.md를 읽고 "만들 것" 표대로 mylab/data.py를 만들어 줘
    - macOS · Linux: `.venv/bin/python -c "import yfinance, pandas; print('ok')"`
    - Windows: `.venv\Scripts\python -c "import yfinance, pandas; print('ok')"`
 2. `ok`가 나오고 `mylab/__init__.py`가 있으면 준비가 끝난 것입니다.
-3. 없으면 `steps/00-setup.md`(0단계)를 학습자와 함께 진행합니다. 정답 코드 테스트가 `20 passed`로 끝나고 `mylab/__init__.py`가 생기면 끝입니다.
+3. 없으면 `steps/00-setup.md`(0단계)를 학습자와 함께 진행합니다. 정답 코드 테스트가 `52 passed`로 끝나고 `mylab/__init__.py`가 생기면 끝입니다.
 
 ### 1단계 만들기 (STEP 3)
 위 "Claude Code에 붙여 넣기" 블록과 같습니다. "만들 것" 표대로 `mylab/data.py`를 만들고(함수마다 한 줄 설명), `tests/test_01_data.py`를 돌린 뒤(`4 passed`), `load("SPY")`로 실제 주가를 받아 `check` 결과를 보여 줍니다.

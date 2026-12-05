@@ -142,13 +142,14 @@
         <div class="metric lead-m"><span>최종 평가금액 (초기 투자금 10,000,000 · 수수료 차감 후)</span><b>${amt(a.end)}</b><small>누적 ${pct(a.return)} · 연평균 ${pct(a.cagr)}</small></div>
         <div class="metric"><span>최대 낙폭(MDD)</span><b>${pct(a.mdd)}</b><small>고점 대비 최대 하락률</small></div>
         <div class="metric"><span>매매 횟수</span><b>${r.switches}번</b><small>매수 ${r.buys} · 매도 ${r.sells}</small></div>
-        <div class="metric"><span>누적 수수료</span><b>${amt(r.costPaid)}</b><small>${(d.cost * 100).toFixed(2)}% × ${r.switches}번</small></div>
+        <div class="metric"><span>실제 누적 거래 비용</span><b>${amt(r.feesPaid)}</b><small>${(d.cost * 100).toFixed(2)}% × ${r.switches}번 · 그때 평가금액 기준</small></div>
+        <div class="metric"><span>거래 비용 영향</span><b>${amt(r.costImpact)}</b><small>차감 전 − 차감 후 · 최종 평가금액의 ${(r.costImpactPct * 100).toFixed(1)}%</small></div>
       </div>
       <div class="chart"><canvas id="cEq" role="img" aria-label="수수료 차감 전·후 평가금액과 단순 보유 평가금액"></canvas></div>
       <div class="chart sm"><canvas id="cDd" role="img" aria-label="고점 대비 낙폭"></canvas></div>
       <div class="scroll"><table class="tbl"><thead><tr><th>항목</th><th>수수료 차감 전</th><th>수수료 차감 후</th><th>단순 보유</th></tr></thead>
         <tbody>${rows.map(x => `<tr><td>${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td><td>${x[3]}</td></tr>`).join('')}</tbody></table></div>
-      <p class="note">전략: ${esc(meta.rules[d.rule].label)} · ${Object.values(d.params).join('/')}일 · 당일 종가로 신호, 다음 거래일부터 반영 · 단순 보유(Buy & Hold)는 첫날 매수 후 끝까지 보유, 수수료 제외.</p>`;
+      <p class="note">전략: ${esc(meta.rules[d.rule].label)} · ${Object.values(d.params).join('/')}일 · 당일 종가로 신호, 다음 거래일부터 반영 · 단순 보유(Buy & Hold)는 첫날 매수 후 끝까지 보유, 거래 비용 미반영(전략과 비용 조건이 같지 않음).</p>`;
     // 단순 보유 선: 첫날 종가 대비 주가 비율 × 초기 투자금(첫날 사서 끝까지 들고 있었을 때)
     const bhLine = r.close.map(c => c / r.close[0] * 10_000_000);
     draw('cEq', { type: 'line', data: { labels: r.dates, datasets: [

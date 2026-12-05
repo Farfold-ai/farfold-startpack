@@ -65,10 +65,10 @@ df, src = data.load('SPY')
 c = data.window(data.clean(df), '2015-01-01', '2026-12-02')['close']
 for row in research.compare(c, 'sma', 0.001):
     a = row['table']['after']
-    print(row['params'], a['end'], a['cagr'], a['mdd'], row['switches'], row['costPaid'])
+    print(row['params'], a['end'], a['cagr'], a['mdd'], row['switches'], row['feesPaid'], row['costImpact'])
 "
 ```
-- 줄마다 설정, 최종 평가금액, CAGR, MDD, 매매 횟수, 누적 수수료입니다. 다섯 줄이 기간 순서(10, 20, 50, 100, 200)로 나와야 합니다.
+- 줄마다 설정, 최종 평가금액, CAGR, MDD, 매매 횟수, 실제 누적 거래 비용, 거래 비용 영향입니다. 다섯 줄이 기간 순서(10, 20, 50, 100, 200)로 나와야 합니다.
 - 기간 끝은 2026-12-02, 수수료는 0.001로 고정하고 표 위에 종목·기간·수수료·시험한 설정 수를 한 줄로 적습니다.
 - sma 50일 행이 KIT 05 수수료 표의 0.1% 행과 같은지 대조합니다(16,547,634원, 매매 214). 다르면 cost가 0.001인지, `data.window` 종료일이 '2026-12-02'인지 봅니다. 데이터를 받은 날이 다르면 수정 종가가 조금 달라질 수 있습니다.
 - 이번에 시험한 설정과 날짜를 `notes/trials.md`에 한 줄씩 적습니다.

@@ -52,3 +52,18 @@ def prices():
     rng = np.random.default_rng(7)
     idx = pd.bdate_range("2021-01-04", periods=1008)
     return pd.Series(100 * np.cumprod(1 + rng.normal(0.0004, 0.01, len(idx))), index=idx)
+
+
+@pytest.fixture
+def pipeline():
+    return load("pipeline")
+
+
+@pytest.fixture
+def analytics():
+    return load("analytics")
+
+
+@pytest.fixture
+def costs():
+    return load("costs")

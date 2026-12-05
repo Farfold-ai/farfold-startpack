@@ -1,7 +1,7 @@
 """백테스트 엔진 — 전략 신호를 만들고, 그 신호대로 사고팔았다면 평가금액이 어떻게 변했을지 계산합니다.
 
 KIT 03  전략을 매매 신호(보유 1, 현금 0)로 바꿉니다. 신호는 당일 종가로 내고 다음 거래일부터 보유합니다.
-KIT 04  결과표: 최종 평가금액, 총수익률, CAGR, 연 변동성, MDD, 매매 횟수.
+KIT 04  결과표: 최종 평가금액, 총수익률, CAGR, 연 변동성, MDD, 매매 횟수, 실제 누적 거래 비용, 거래 비용 영향.
 KIT 05  수수료: 포지션이 바뀐 날(매수일·매도일)마다 빠집니다.
 """
 from __future__ import annotations
@@ -73,7 +73,15 @@ def run(close: pd.Series, rule: str, params: dict, cost: float = 0.001, start: f
         "drawdown": (net / net.cummax() - 1).round(5).tolist(),  # 그날까지 고점 대비 얼마나 내려와 있는지
         "table": {"before": metrics(gross, start), "after": metrics(net, start)},
         "buys": buys, "sells": sells, "switches": buys + sells,
-        "costPaid": float(round(gross.iloc[-1] - net.iloc[-1])),  # 누적 수수료 = 차감 전 - 차감 후
+        "cost": cost,                                            # 이번 실행의 거래 비용 비율(KIT 05 비용 내역표가 읽습니다)
+        # 실제 누적 거래 비용: 매매한 날마다 (그 직전 평가금액 × cost)를 더한 값. 실제로 계좌에서 빠진 돈입니다.
+        "feesPaid": float(round((switch * cost * net.shift(1).fillna(start)).sum())),
+        # 거래 비용 영향: 차감 전 - 차감 후 최종 평가금액. 낸 비용이 그 뒤에 불어났을 몫까지 들어가 feesPaid보다 큽니다.
+        "costImpact": float(round(gross.iloc[-1] - net.iloc[-1])),
+        "costImpactPct": round(float(1 - net.iloc[-1] / gross.iloc[-1]), 5),   # 거래 비용 영향률
+        # costPaid: 예전 이름(= costImpact). 이전 레슨 코드·테스트가 이 키를 읽어서 남겨 둡니다. 새 코드는 costImpact를 씁니다.
+        "costPaid": float(round(gross.iloc[-1] - net.iloc[-1])),
+        # 단순 보유는 거래 비용을 빼지 않은 값입니다(첫날 매수 비용도 없음). 전략과 비용 조건이 같지 않습니다.
         "buyHold": metrics(close / close.iloc[0] * start, start),  # 단순 보유: 첫날 사서 끝까지(비교 기준)
     }
 

@@ -40,5 +40,5 @@
 2. 이 폴더에 가상환경을 만듭니다: `python -m venv .venv`
 3. 패키지를 설치합니다: `.venv/bin/pip install -r requirements.txt` (Windows는 `.venv\Scripts\pip`)
 4. 확인: `.venv/bin/python -c "import yfinance, pandas, fastapi; print('ok')"`
-5. 정답 코드가 도는지 확인: `QL_PKG=quantlab .venv/bin/python -m pytest -q` (Windows PowerShell: `$env:QL_PKG="quantlab"; .venv\Scripts\python -m pytest -q`, 끝나면 `Remove-Item Env:QL_PKG`) → 20 passed
+5. 정답 코드가 도는지 확인: `QL_PKG=quantlab .venv/bin/python -m pytest -q` (Windows PowerShell: `$env:QL_PKG="quantlab"; .venv\Scripts\python -m pytest -q`, 끝나면 `Remove-Item Env:QL_PKG`) → 52 passed (KIT 07 검증 기능 테스트 14개 포함. 통과해도 누수가 없다는 증명은 아닙니다)
 6. `mylab/__init__.py` 빈 파일을 만들고 1단계로 넘어갑니다.

@@ -1,0 +1,15 @@
+{
+  "research_id": "R001",
+  "question": "EMA 50일은 SMA 50일보다 하락 위험(MDD)을 줄일까?",
+  "hypothesis": "EMA 50일의 MDD 절댓값이 SMA 50일보다 작다",
+  "symbol": "SPY",
+  "start": "2015-01-02",
+  "end": "2026-12-02",
+  "initial_capital": 10000000,
+  "cost": 0.001,
+  "baseline": {"rule": "sma", "params": {"n": 50}},
+  "candidate": {"rule": "ema", "params": {"n": 50}},
+  "judge": {"metric": "mdd_abs", "condition": "candidate < baseline"},
+  "validation": {"split": 0.6666667},
+  "next_question": "MDD 차이가 어느 하락 구간에서 생겼는지 날짜별로 찾아 R002 가설로 씁니다."
+}
