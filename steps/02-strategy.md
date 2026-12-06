@@ -1,6 +1,6 @@
 # 2단계 · 전략을 코드로, 백테스트 결과 읽기 (KIT 03–04)
 
-**목표** "종가가 50일 이평선 위면 보유" 같은 전략을 매매 신호(보유 1, 현금 0)로 바꾸고, 초기 투자금 1,000만 원으로 백테스트 결과표를 만듭니다.
+**목표** "종가가 50일 이동평균선 위면 보유" 같은 전략을 매매 신호(보유 1, 현금 0)로 바꾸고, 초기 투자금 1,000만 원으로 백테스트 결과표를 만듭니다.
 
 **시간** 30분 · **만들 파일** `mylab/engine.py` · **테스트** `tests/test_02_strategy.py`
 
@@ -12,8 +12,8 @@
 
 | 이름 | 하는 일 |
 |---|---|
-| `RULES` | 전략 3개와 기본값: `sma`(종가 > n일 이평선, `{"n": 50}`), `cross`(단기 이평선 > 장기 이평선 · 골든크로스, `{"fast": 20, "slow": 100}`), `momentum`(종가 > n일 전 종가, `{"n": 120}`). 각각 `label`(한국어 이름)과 `params` |
-| `decide(close, rule, params) -> Series` | 날마다 0 또는 1. 이평선을 계산할 데이터가 모자란 앞부분은 0 |
+| `RULES` | 전략 3개와 기본값: `sma`(종가 > n일 이동평균선, `{"n": 50}`), `cross`(단기 이동평균선 > 장기 이동평균선 · 골든크로스, `{"fast": 20, "slow": 100}`), `momentum`(종가 > n일 전 종가, `{"n": 120}`). 각각 `label`(한국어 이름)과 `params` |
+| `decide(close, rule, params) -> Series` | 날마다 0 또는 1. 이동평균선을 계산할 데이터가 모자란 앞부분은 0 |
 | `run(close, rule, params, cost=0.001, start=10_000_000, exposure=None, first_held=0) -> dict` | 신호를 하루 미뤄 `held`를 만들고, 수수료 차감 전 평가금액 `gross`와 차감 후 `net`을 계산합니다. `exposure`가 주어지면 `decide` 대신 그 신호를 씁니다(6단계에서 사용). 반환 키는 아래 |
 | `metrics(equity, start) -> dict` | `end`(최종 평가금액), `return`(총수익률), `cagr`(연평균, 1년 = 252거래일), `vol`(연 변동성), `mdd`(최대 낙폭), `days` |
 | `summary(r) -> dict` | `run` 결과에서 긴 배열(`dates close held gross net drawdown`)을 뺀 것 |

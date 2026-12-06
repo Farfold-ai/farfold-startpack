@@ -56,7 +56,7 @@ steps/01-data.md를 읽고 "만들 것" 표대로 mylab/data.py를 만들어 줘
 1. `data/prices/SPY.csv`를 `pd.read_csv(index_col=0, parse_dates=True)`로 읽고, `mylab`의 `clean`과 `window`로 2015-01-01 ~ 2026-12-02를 자릅니다.
 2. 사본을 만듭니다: `sample(frac=1, random_state=1)`로 순서 섞기, 맨 앞 두 줄 한 번 더 붙이기, 2022-03-15 줄 지우기, 2020-03-16 종가 비우기.
 3. 사본의 `check` 결과와 `clean` 뒤 `check` 결과를 출력합니다.
-4. `engine.py`는 2단계에서 만드니 이번 실험만 정답 엔진 `quantlab.engine.run`을 비교용으로 빌려 씁니다(`from quantlab import engine`). sma 50일 · `cost=0.001` 최종 평가금액을 원본 · 섞인 사본 · 날짜순 정렬만 한 사본 · clean한 사본 네 가지로 출력합니다.
+4. `engine.py`는 2단계에서 만드니 이번 실험만 정답 코드 `quantlab.engine.run`을 비교용으로 빌려 씁니다(`from quantlab import engine`). sma 50일 · `cost=0.001` 최종 평가금액을 원본 · 섞인 사본 · 날짜순 정렬만 한 사본 · clean한 사본 네 가지로 출력합니다.
 5. 인터넷에서 새로 받지 않습니다.
 
 기대 출력:
