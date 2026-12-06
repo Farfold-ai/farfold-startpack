@@ -5,17 +5,17 @@
 Claude Code와 함께 **아홉 단계로 직접 만듭니다.**
 
 - 대상: 파이썬을 처음 써 보는 주식 투자자도 따라올 수 있게 썼습니다.
-- 시간: 단계마다 15–30분, 전체 3–4시간
-- 필요한 것: Python 3.10 이상, [Claude Code](https://docs.claude.com/en/docs/claude-code/overview), 인터넷(주가를 받을 때만)
+- 시간: KIT마다 실습 35분–1시간, 12개 KIT 전체 9–14시간
+- 필요한 것: Python 3.10 이상, [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) 또는 Codex, 인터넷(주가를 받을 때만)
 - API 키·증권 계좌는 필요 없습니다. 실제 주문은 나가지 않고, 모든 데이터는 로컬에만 저장됩니다.
 
 ## 시작하기
 
 1. 이 저장소를 내려받습니다. GitHub 화면의 초록색 **Code** 버튼 → **Download ZIP**으로 받아 풀거나, git을 쓴다면 `git clone`으로 받습니다.
-2. 터미널에서 이 폴더로 이동한 뒤 Claude Code를 엽니다.
+2. 터미널에서 이 폴더로 이동한 뒤 Claude Code를 엽니다. ZIP으로 받았다면 폴더 이름이 `farfold-startpack-main`입니다.
 
    ```
-   cd farfold-quantlab
+   cd farfold-startpack
    claude
    ```
 
@@ -64,6 +64,7 @@ tests/      단계별 테스트 (기본으로 mylab/을 검사)
 experiments/ 연구 설정 파일 (내가 씀, 예: R001.json)
 reports/    연구 파이프라인이 만드는 보고서 (다시 만들 수 있어 .gitignore)
 CLAUDE.md   Claude Code가 읽는 진행 규칙
+AGENTS.md   Codex가 읽는 같은 규칙 (CLAUDE.md와 내용이 같습니다)
 ```
 
 완성본을 먼저 보고 싶으면 0단계에서 `python -m quantlab`으로 실행하고 브라우저에서 http://127.0.0.1:8765 를 엽니다.

@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parent.parent          # 프로젝트 폴더(farfold-quantlab)
+ROOT = Path(__file__).resolve().parent.parent          # 프로젝트 폴더(Starter Pack 루트)
 CACHE = ROOT / "data" / "prices"                       # 받은 주가를 저장하는 곳
 TICKER = re.compile(r"^[A-Za-z0-9.\-^=]{1,15}$")       # 종목 코드에 쓸 수 있는 글자: 영문·숫자와 . - ^ =
 MAX_AGE_S = 12 * 3600                                  # 저장한 지 12시간이 지나면 다시 받습니다

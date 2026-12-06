@@ -46,9 +46,9 @@ KIT 01은 코드를 쓰지 않습니다. `mylab/`에 `.py` 파일을 만들지 �
 - `notes/`와 `practice/`는 처음 쓰는 STEP에서 만듭니다. `mylab/`에 글 파일이나 실험용 사본을 섞지 않습니다.
 
 ### 폴더 확인 (STEP 1)
-1. 현재 폴더를 확인합니다(`pwd`). 경로가 `farfold-quantlab`으로 끝나야 합니다.
+1. 현재 폴더에 `CLAUDE.md`와 `steps/00-setup.md`가 있는지 확인합니다. 폴더 이름은 받은 방법에 따라 `farfold-startpack` 또는 `farfold-startpack-main`이고, 이름은 맞지 않아도 됩니다.
 2. `ls steps`로 `00-setup.md`부터 `09-app.md`까지 열 개 파일이 있는지 봅니다(Windows PowerShell에서도 `ls`가 됩니다).
-3. 아무것도 설치하거나 만들지 않고, 맞으면 "QuantLab 실습 폴더가 맞고 가이드 10개가 있다"고만 알려 줍니다. 아니면 Starter Pack 압축을 푼 `farfold-quantlab` 폴더를 열도록 안내합니다.
+3. 아무것도 설치하거나 만들지 않고, 맞으면 "QuantLab 실습 폴더가 맞고 가이드 10개가 있다"고만 알려 줍니다. 아니면 GitHub에서 받은 Starter Pack 폴더(ZIP으로 받았다면 압축을 푼 `farfold-startpack-main`)를 열도록 안내합니다.
 
 ### 규칙 카드 안내 (STEP 6)
 학습자가 준 아이디어 문장으로 다음을 합니다.
